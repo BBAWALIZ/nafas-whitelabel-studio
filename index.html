@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nafas · Whitelabel Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/studio.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Left rail: company registry -->
+    <aside class="rail" id="rail">
+      <div class="rail-head">
+        <div class="brand">
+          <div class="brand-mark">◬</div>
+          <div>
+            <div class="brand-title">Whitelabel Studio</div>
+            <div class="brand-sub">Nafas · clone &amp; theme engine</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-section-label">Companies</div>
+      <div class="company-list" id="companyList"></div>
+      <button class="btn btn-block btn-ghost" id="newCompanyBtn">+ Define new company</button>
+
+      <div class="rail-foot">
+        <div class="api-hint">
+          <span class="dot-live"></span>
+          Mock API · <code>localStorage</code>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Middle: editor / control panel -->
+    <section class="editor" id="editor"></section>
+
+    <!-- Right: before / after preview -->
+    <main class="stage" id="stage">
+      <div class="stage-bar">
+        <div class="stage-tabs" id="screenTabs"></div>
+        <div class="stage-controls">
+          <div class="seg" id="slideSeg" hidden></div>
+          <div class="seg" id="langSeg">
+            <button data-lang="en" class="active">EN</button>
+            <button data-lang="ar">عربي</button>
+          </div>
+          <div class="seg" id="compareSeg">
+            <button data-mode="split" class="active">Before / After</button>
+            <button data-mode="single">After only</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage-body" id="stageBody"></div>
+    </main>
+  </div>
+
+  <!-- New company modal -->
+  <div class="modal-scrim" id="modalScrim" hidden>
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <script type="module" src="js/studio.js"></script>
+</body>
+</html>
