@@ -168,7 +168,9 @@ function renderEditor() {
       <select class="select" data-pattern>
         <option value="none" ${c.tokens.splashPattern === "none" ? "selected" : ""}>Plain</option>
         <option value="rings" ${c.tokens.splashPattern === "rings" ? "selected" : ""}>Concentric rings</option>
+        <option value="custom" ${c.tokens.splashPattern === "custom" ? "selected" : ""}>Custom SVG</option>
       </select></div>
+    ${splashSvgUploader(c)}
     <div class="field"><label class="field-label">Corner radius — ${c.tokens.radius}px</label>
       <input type="range" min="6" max="28" value="${c.tokens.radius}" data-radius style="width:100%"></div>
 
@@ -200,6 +202,30 @@ function renderVersions(c) {
         <button class="btn btn-sm" data-revert="${v.id}">Revert</button>
       </div>`).join("")}
     </div>`;
+}
+
+function splashSvgUploader(c) {
+  if (c.tokens.splashPattern !== "custom") return "";
+  const src = c.tokens.splashPatternSrc;
+  const preview = src
+    ? `<img src="${src}" alt="" style="max-width:100%;max-height:100%;object-fit:contain">`
+    : `<span class="muted" style="font-size:11px">no SVG</span>`;
+  const head = src
+    ? `<div class="aslot-mode">Custom SVG <button class="creset" id="splashSvgRemove">↺ remove</button></div>`
+    : `<div class="aslot-mode">Vector splash background</div>`;
+  const msg = src
+    ? `<div class="aslot-msg ok" id="splashSvgMsg">✓ Applied — covers the splash behind the logo.</div>`
+    : `<div class="aslot-msg" id="splashSvgMsg">SVG only · ≤200 KB · covers the splash behind the logo.</div>`;
+  return `<div class="aslot" id="splashSvgSlot" style="margin-top:10px">
+    <div class="aslot-body">
+      <div class="aslot-preview" style="background:${c.tokens.splashBg}">${preview}</div>
+      <div class="aslot-controls">
+        ${head}
+        <input type="file" class="aslot-file input" id="splashSvgFile" accept="image/svg+xml">
+        ${msg}
+      </div>
+    </div>
+  </div>`;
 }
 
 function colorField(key, label, val, baseVal) {
@@ -447,7 +473,30 @@ function wireEditor() {
 
   // splash pattern + radius
   ed.querySelector("[data-pattern]")?.addEventListener("change", e => {
-    c.tokens.splashPattern = e.target.value; persist(); renderStage();
+    c.tokens.splashPattern = e.target.value;
+    persist(); renderStage(); renderEditor(); // re-render to show/hide the SVG uploader
+  });
+
+  // custom splash SVG upload
+  $("#splashSvgFile")?.addEventListener("change", () => {
+    const f = $("#splashSvgFile").files[0]; if (!f) return;
+    const msg = $("#splashSvgMsg");
+    if (f.type !== "image/svg+xml") { msg.className = "aslot-msg err"; msg.textContent = "SVG files only."; $("#splashSvgFile").value = ""; return; }
+    if (f.size > 200 * 1024) { msg.className = "aslot-msg err"; msg.textContent = `Too large (${Math.round(f.size / 1024)} KB). Max 200 KB.`; $("#splashSvgFile").value = ""; return; }
+    const reader = new FileReader();
+    reader.onerror = () => { msg.className = "aslot-msg err"; msg.textContent = "Could not read file."; };
+    reader.onload = () => {
+      c.tokens.splashPatternSrc = reader.result;
+      persist(); renderStage(); renderEditor(); // uploader re-renders into its "applied" state
+      toast("Splash SVG updated");
+    };
+    reader.readAsDataURL(f);
+  });
+
+  // remove the custom splash SVG
+  $("#splashSvgRemove")?.addEventListener("click", () => {
+    delete c.tokens.splashPatternSrc;
+    persist(); renderStage(); renderEditor();
   });
   ed.querySelector("[data-radius]")?.addEventListener("input", e => {
     c.tokens.radius = +e.target.value;
@@ -503,9 +552,10 @@ function wireEditor() {
   });
 
   // illustrations (baseline toggle + validated custom upload)
-  ed.querySelectorAll(".aslot").forEach(wrap => {
+  ed.querySelectorAll(".aslot[data-aslot]").forEach(wrap => {
     const key = wrap.dataset.aslot;
     const slot = ASSET_BY_KEY[key];
+    if (!slot) return; // skip non-asset cards that reuse the .aslot styling (e.g. splash SVG)
     const toggle = wrap.querySelector(".aslot-toggle");
     const file = wrap.querySelector(".aslot-file");
     const msg = wrap.querySelector(".aslot-msg");

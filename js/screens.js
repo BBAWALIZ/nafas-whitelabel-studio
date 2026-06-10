@@ -57,14 +57,19 @@ const splash = {
   id: "splash",
   label: { en: "Splash", ar: "البداية" },
   render({ theme, lang }) {
-    const rings = theme.tokens.splashPattern === "rings"
-      ? `<svg class="rings" viewBox="0 0 300 600" preserveAspectRatio="xMidYMid slice">
-          ${[60, 120, 180, 240, 300].map(r =>
-            `<circle cx="150" cy="300" r="${r}" fill="none" stroke="${theme.tokens.splashFg}" stroke-width="1"/>`).join("")}
-        </svg>` : "";
+    const pat = theme.tokens.splashPattern;
+    let bgArt = "";
+    if (pat === "rings") {
+      bgArt = `<svg class="rings" viewBox="0 0 300 600" preserveAspectRatio="xMidYMid slice">
+        ${[60, 120, 180, 240, 300].map(r =>
+          `<circle cx="150" cy="300" r="${r}" fill="none" stroke="${theme.tokens.splashFg}" stroke-width="1"/>`).join("")}
+      </svg>`;
+    } else if (pat === "custom" && theme.tokens.splashPatternSrc) {
+      bgArt = `<img class="splash-custom" src="${theme.tokens.splashPatternSrc}" alt="">`;
+    }
     return `${statusbar(lang)}
       <div class="splash">
-        ${rings}
+        ${bgArt}
         <div class="spinner"></div>
         <div class="logo-big">
           ${renderLogo(theme, { color: theme.tokens.splashFg, size: 40 })}
